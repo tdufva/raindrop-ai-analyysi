@@ -7,7 +7,8 @@ const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&
 let state = {year:2025, kind:'Kaikki', search:'', refs:[]};
 let currentRoute = '';
 let firstRender = true;
-const refsButton = ids => ids.length ? `<button class="source-button" data-refs="${ids.join(',')}" aria-label="Näytä tämän kohdan ${ids.length} lähdettä">Näytä lähteet (${ids.length}) →</button>` : '';
+const sourceCount = count => `${count} ${count===1?'lähde':'lähdettä'}`;
+const refsButton = ids => ids.length ? `<button class="source-button" data-refs="${ids.join(',')}" aria-label="Näytä tämän kohdan lähteet (${ids.length})">Näytä lähteet (${ids.length}) →</button>` : '';
 const hero = (title, lead, eyebrow='') => `${eyebrow?`<p class="eyebrow">${eyebrow}</p>`:''}<h1>${title}</h1><p class="lead">${lead}</p>`;
 
 function chart(){
@@ -44,10 +45,10 @@ function methodsView(){return `${hero('Myös analyysi käyttää valtaa.','Ainei
 
 function sourceRows(){
  const q=state.search.trim().toLocaleLowerCase('fi');
- const selected=sources.filter(s=>(!state.refs.length||state.refs.includes(s.id))&&(!q||`${s.apa} ${s.type} ${s.short} ${s.year}`.toLocaleLowerCase('fi').includes(q))).sort((a,b)=>a.apa.replace(/<[^>]*>/g,'').localeCompare(b.apa.replace(/<[^>]*>/g,''),'en'));
+ const selected=sources.filter(s=>{const context=[...themes.filter(t=>t.refs.includes(s.id)).map(t=>t.title),...claims.filter(c=>c.refs.includes(s.id)).map(c=>c.title)].join(' ');return (!state.refs.length||state.refs.includes(s.id))&&(!q||`${s.apa} ${s.type} ${s.short} ${s.year} ${context}`.toLocaleLowerCase('fi').includes(q));}).sort((a,b)=>a.apa.replace(/<[^>]*>/g,'').localeCompare(b.apa.replace(/<[^>]*>/g,''),'en'));
  return {count:selected.length,html:selected.length?selected.map(s=>`<li id="source-${s.id}"><div><p class="source-id">${s.short}</p><span class="source-type">${s.year} · ${s.type}<br>${s.origin==='K'?'Kokoelmasta':'Täydentävä tarkistuslähde'}</span></div><div class="apa"><p>${s.apa}</p><a href="${esc(s.url)}" rel="noopener noreferrer">${esc(s.url)}</a></div></li>`).join(''):'<li class="empty">Haulla ei löytynyt lähteitä. Kokeile toista hakusanaa tai poista rajaus.</li>'};
 }
-function sourcesView(){const result=sourceRows();return `${hero('Lähteet ja niiden asema.','Valitut lähteet APA 7 -muodossa. Tutkimus, teos, kannanotto ja skenaario luetaan eri tavoin.')}<p class="section-intro">Kokoelmasta poimitun lähteen osoite voi olla tässä kanoninen DOI tai tekijän sivu. Täydentävät lähteet on lisätty väitteiden tarkistamista ja analyysin taustoitusta varten. Päiväämättömien sivujen merkintä on n.d.; vuosiluvuksi ei ole päätelty tallennusvuotta.</p><div class="source-tools"><div><label class="search-label" for="source-search">Hae tekijällä, aiheella tai vuodella</label><input id="source-search" type="search" value="${esc(state.search)}" placeholder="Esimerkiksi oppiminen, 2025 tai McQuillan" autocomplete="off"></div><button id="clear-sources" ${!state.refs.length&&!state.search?'hidden':''}>Näytä kaikki lähteet</button></div><p id="source-count" class="small" role="status">${result.count} lähdettä${state.refs.length?' · valitun kohdan lähteet':''}</p><ol class="source-list" id="source-list">${result.html}</ol><p class="small">Bibliografisia tietoja voidaan korjata julkaisun päivittyessä. Muuttuvien verkkosivujen tarkistushetki on 9.12.2026.</p>`;}
+function sourcesView(){const result=sourceRows();return `${hero('Lähteet ja niiden asema.','Valitut lähteet APA 7 -muodossa. Tutkimus, teos, kannanotto ja skenaario luetaan eri tavoin.')}<p class="section-intro">Kokoelmasta poimitun lähteen osoite voi olla tässä kanoninen DOI tai tekijän sivu. Täydentävät lähteet on lisätty väitteiden tarkistamista ja analyysin taustoitusta varten. Päiväämättömien sivujen merkintä on n.d.; vuosiluvuksi ei ole päätelty tallennusvuotta.</p><div class="source-tools"><div><label class="search-label" for="source-search">Hae tekijällä, aiheella tai vuodella</label><input id="source-search" type="search" value="${esc(state.search)}" placeholder="Esimerkiksi oppiminen, 2025 tai McQuillan" autocomplete="off"></div><button id="clear-sources" ${!state.refs.length&&!state.search?'hidden':''}>Näytä kaikki lähteet</button></div><p id="source-count" class="small" role="status">${sourceCount(result.count)}${state.refs.length?' · valitun kohdan lähteet':''}</p><ol class="source-list" id="source-list">${result.html}</ol><p class="small">Bibliografisia tietoja voidaan korjata julkaisun päivittyessä. Muuttuvien verkkosivujen tarkistushetki on 9.12.2026.</p>`;}
 
 function render(focus=false){
  const [hash,query='']=(location.hash.slice(1)||'aikajana').split('?');
@@ -65,6 +66,7 @@ function render(focus=false){
 }
 
 document.addEventListener('click',event=>{
+ if(event.target.closest('.skip-link')){event.preventDefault();main.focus();main.scrollIntoView();return;}
  const year=event.target.closest('[data-year]');
  if(year){const focusYear=Number(year.dataset.year);state.year=focusYear;history.replaceState(null,'',`#aikajana?vuosi=${focusYear}`);const scroll=window.scrollY;render();document.querySelector(`[data-year="${focusYear}"]`).focus({preventScroll:true});window.scrollTo({top:scroll,behavior:'instant'});return;}
  const kind=event.target.closest('[data-kind]');
@@ -73,6 +75,6 @@ document.addEventListener('click',event=>{
  if(refs){state.search='';location.hash=`lahteet?viitteet=${refs.dataset.refs}`;return;}
  if(event.target.closest('#clear-sources')){state.search='';state.refs=[];history.replaceState(null,'','#lahteet');render();document.querySelector('#source-search').focus();}
 });
-document.addEventListener('input',event=>{if(event.target.id==='source-search'){state.search=event.target.value;const result=sourceRows();document.querySelector('#source-list').innerHTML=result.html;document.querySelector('#source-count').textContent=`${result.count} lähdettä${state.refs.length?' · valitun kohdan lähteet':''}`;document.querySelector('#clear-sources').hidden=!state.refs.length&&!state.search;}});
+document.addEventListener('input',event=>{if(event.target.id==='source-search'){state.search=event.target.value;const result=sourceRows();document.querySelector('#source-list').innerHTML=result.html;document.querySelector('#source-count').textContent=`${sourceCount(result.count)}${state.refs.length?' · valitun kohdan lähteet':''}`;document.querySelector('#clear-sources').hidden=!state.refs.length&&!state.search;}});
 window.addEventListener('hashchange',()=>render());
 render();
