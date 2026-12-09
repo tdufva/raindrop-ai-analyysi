@@ -1,0 +1,76 @@
+{
+  "snapshot": "2026-12-08",
+  "reviewed": "2026-12-09",
+  "total": 874,
+  "yearCounts": {
+    "2021": 41,
+    "2022": 48,
+    "2023": 125,
+    "2024": 146,
+    "2025": 298,
+    "2026": 216
+  },
+  "untagged": 367,
+  "sourceDomains": [
+    [
+      "kottke.org",
+      27
+    ],
+    [
+      "vice.com",
+      24
+    ],
+    [
+      "theguardian.com",
+      21
+    ],
+    [
+      "joanna-bryson.blogspot.com",
+      19
+    ],
+    [
+      "news.artnet.com",
+      16
+    ],
+    [
+      "petapixel.com",
+      16
+    ],
+    [
+      "github.com",
+      13
+    ],
+    [
+      "bloodinthemachine.com",
+      13
+    ],
+    [
+      "lifehacker.com",
+      13
+    ],
+    [
+      "hackaday.com",
+      13
+    ],
+    [
+      "yle.fi",
+      12
+    ],
+    [
+      "tldr.nettime.org",
+      12
+    ]
+  ],
+  "automaticTypes": {
+    "article": 573,
+    "määrittelemätön": 272,
+    "image": 2,
+    "document": 14,
+    "video": 12,
+    "book": 1
+  },
+  "yearBasis": "bookmark.created, UTC calendar year",
+  "coverage": "2026 ends on 2026-12-08",
+  "scope": "Aggregated metadata; one curated collection; not a representative sample",
+  "tagCaution": "Some tags were added by an AI assistant during organisation. Tag counts are not used as topic prevalence."
+}
